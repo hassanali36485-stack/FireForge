@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SMP Server Info</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    #model-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      border: none;
+    }
+
+    #main-content {
+      position: relative;
+      z-index: 2;
+      padding: 60px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .smp-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .smp-box {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+      text-align: center;
+      width: 320px;
+      margin: 0 40px;
+    }
+
+    .left {
+      justify-content: flex-start;
+    }
+
+    .right {
+      justify-content: flex-end;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 15px;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    p {
+      font-size: 18px;
+      margin: 8px 0;
+    }
+
+    strong {
+      color: #ffccff;
+    }
+
+    #note-box {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(255, 255, 0, 0.3);
+      text-align: center;
+      width: 320px;
+      margin: 0 auto;
+    }
+
+    #note-box h3 {
+      color: #ffff66;
+      text-shadow: 0 0 8px #ffff66;
+      margin-bottom: 10px;
+    }
+
+    #greeting {
+      position: relative;
+      z-index: 3;
+      font-size: 24px;
+      color: #00ffcc;
+      text-shadow: 0 0 8px #00ffcc;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+  </style>
+</head>
+<body>
+<audio autoplay loop>
+  <source src="Aurora.mp3" type="audio/mpeg">
+  <!-- Optional fallback -->
+  Your browser does not support the audio element.
+</audio>
+  <iframe id="model-bg"
+    src="https://sketchfab.com/models/3e39e55d75d24f5c80d407940fb2979e/embed?autostart=1&preload=1&ui_controls=0&ui_infos=0&ui_hint=0&dnt=1&camera=0"
+    frameborder="0"
+    allow="autoplay; fullscreen; vr"
+    mozallowfullscreen="true"
+    webkitallowfullscreen="true">
+  </iframe>
+
+  <div id="main-content">
+    <h2 id="greeting">Welcome to SMP Dashboard</h2>
+
+    <!-- JAVA SMP (Left) -->
+    <div class="smp-row left">
+      <div class="smp-box">
+        <h2>JAVA SMP</h2>
+        <p><strong>IP:</strong> <span id="java-ip">Loading...</span></p>
+        <p><strong>Port:</strong> <span id="java-port">Loading...</span></p>
+      </div>
+    </div>
+
+    <!-- BEDROCK SMP (Right) -->
+    <div class="smp-row right">
+      <div class="smp-box">
+        <h2>BEDROCK SMP</h2>
+        <p><strong>IP:</strong> <span id="bedrock-ip">Loading...</span></p>
+        <p><strong>Port:</strong> <span id="bedrock-port">Loading...</span></p>
+      </div>
+    </div>
+
+    <!-- SPECIAL SMP (Left) -->
+    <div class="smp-row left">
+      <div class="smp-box">
+        <h2>SPECIAL SMP</h2>
+        <p><strong>IP:</strong> <span id="special-ip">Loading...</span></p>
+        <p><strong>Port:</strong> <span id="special-port">Loading...</span></p>
+      </div>
+    </div>
+
+    <!-- NOTE SECTION (Center) -->
+    <div id="note-box">
+      <h3>📢 Server Note</h3>
+      <p id="server-note">Loading note...</p>
+    </div>
+  </div>
+
+  <!-- 🔌 Firebase Logic -->
+ <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+// ✅ Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyAaHNdit-iPjFfjDYL9rEXi-azbK6rUsrM",
+  authDomain: "smp-web-4f390.firebaseapp.com",
+  databaseURL: "https://smp-web-4f390-default-rtdb.firebaseio.com",
+  projectId: "smp-web-4f390",
+  storageBucket: "smp-web-4f390.appspot.com",
+  messagingSenderId: "694251888129",
+  appId: "1:694251888129:web:a25ae9f7cb924c0e462a00",
+  measurementId: "G-5SV5FQ55HY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ✅ Helper to safely update DOM
+function updateField(id, value, fallback = "Not set") {
+  const el = document.getElementById(id);
+  if (el) {
+    el.textContent = value || fallback;
+  } else {
+    console.warn(`⚠️ Element with id "${id}" not found`);
+  }
+}
+
+// ✅ JAVA SMP
+onValue(ref(db, "java"), (snapshot) => {
+  const data = snapshot.val();
+  updateField("java-ip", data?.ip);
+  updateField("java-port", data?.port);
+});
+
+// ✅ BEDROCK SMP
+onValue(ref(db, "bedrock"), (snapshot) => {
+  const data = snapshot.val();
+  updateField("bedrock-ip", data?.ip);
+  updateField("bedrock-port", data?.port);
+});
+
+// ✅ SPECIAL SMP
+onValue(ref(db, "special"), (snapshot) => {
+  const data = snapshot.val();
+  updateField("special-ip", data?.ip);
+  updateField("special-port", data?.port);
+});
+
+// ✅ NOTE
+onValue(ref(db, "note"), (snapshot) => {
+  const data = snapshot.val();
+  const noteText = typeof data === "string" ? data : data?.text;
+  updateField("server-note", noteText, "No note available.");
+});
+</script>
+<audio autoplay loop>
+  <source src="song.mp3" type="audio/mpeg">
+  <!-- Optional fallback -->
+ 
+</audio>
+</body>
+</html>

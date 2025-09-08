@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Minecraft</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+      animation: pulse 1.5s ease-in-out;
+    }
+
+    .feature {
+      background: #fff;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1s ease forwards;
+    }
+
+    .feature:nth-child(even) {
+      animation-delay: 0.3s;
+    }
+
+    .feature:nth-child(odd) {
+      animation-delay: 0.6s;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #2c3e50;
+    }
+
+    ul {
+      padding-left: 1.2rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧱 What Makes Minecraft Special</h1>
+
+    <div class="feature">
+      <h2>🎮 Gameplay Modes</h2>
+      <ul>
+        <li><strong>Survival:</strong> Gather resources, craft tools, and fend off monsters. You’ll need food, shelter, and strategy.</li>
+        <li><strong>Creative:</strong> Unlimited blocks, no health bar—just pure building freedom.</li>
+        <li><strong>Adventure:</strong> Custom maps with rules and objectives, perfect for story-driven play.</li>
+        <li><strong>Spectator:</strong> Fly through the world and observe without interacting.</li>
+      </ul>
+    </div>
+
+    <div class="feature">
+      <h2>🌍 Infinite Worlds</h2>
+      <p>Each world is randomly generated, filled with biomes like deserts, jungles, oceans, and caves. You can dig down to bedrock or build up to the clouds.</p>
+    </div>
+
+    <div class="feature">
+      <h2>🧑‍🤝‍🧑 Multiplayer & Mods</h2>
+      <ul>
+        <li>Join public servers or host your own Realm</li>
+        <li>Add custom skins, texture packs, and mods</li>
+        <li>Play mini-games, roleplay, or build cities with friends</li>
+      </ul>
+    </div>
+
+    <div class="feature">
+      <h2>🧠 Educational & Creative Impact</h2>
+      <p>Minecraft isn’t just a game—it’s a platform for creativity, learning, and collaboration. It’s used in classrooms, design studios, and even coding bootcamps.</p>
+    </div>
+  </div>
+   <audio autoplay loop>
+  <source src="song.mp3" type="audio/mpeg">
+  <!-- Optional fallback -->
+  
+</audio>
+</body>
+</html>

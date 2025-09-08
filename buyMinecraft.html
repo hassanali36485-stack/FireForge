@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Minecraft Portal</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('minecraftback.png') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Fade-in animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 1s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Top Panel */
+    .top-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: rgba(0, 0, 0, 0.85);
+      padding: 15px 25px;
+      border-bottom: 2px solid #00ff00;
+      animation: fadeInUp 1s ease-out forwards;
+    }
+
+    .top-panel img {
+      height: 60px;
+    }
+
+    .top-panel button {
+      background-color: #00aa00;
+      border: none;
+      padding: 12px 24px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.3s, transform 0.3s;
+      box-shadow: 0 0 10px #00ff00;
+    }
+
+    .top-panel button:hover {
+      background-color: #00ff00;
+      transform: scale(1.05);
+    }
+
+    /* Update Section */
+    .update-section {
+      margin: 30px auto;
+      max-width: 800px;
+      background-color: rgba(0, 0, 0, 0.75);
+      padding: 25px;
+      border-radius: 12px;
+      border: 2px solid #00ff00;
+      box-shadow: 0 0 15px #00ff00;
+      animation: fadeInUp 1.5s ease-out forwards;
+    }
+
+    .update-section h2 {
+      color: #00ff00;
+      margin-bottom: 15px;
+      font-size: 24px;
+    }
+
+    .update-section p {
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    /* Cookie Bar */
+    .cookie-bar {
+      position: fixed;
+      bottom: -100px;
+      left: 0;
+      right: 0;
+      background-color: #222;
+      color: #fff;
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 14px;
+      transition: bottom 0.6s ease-in-out;
+      border-top: 2px solid #00ff00;
+      z-index: 999;
+    }
+
+    .cookie-bar.show {
+      bottom: 0;
+    }
+  </style>
+</head>
+<body>
+<audio autoplay loop>
+  <source src="hard.mp3" type="audio/mpeg">
+  <!-- Optional fallback -->
+
+</audio>
+  <!-- Top Panel -->
+  <div class="top-panel fade-in">
+    <img src="Minecraft.png" alt="Minecraft Logo">
+    <button onclick="location.href='pay.html'">Buy Minecraft(RS:200)</button>
+  </div>
+
+  <!-- Update Section Beneath Panel -->
+  <div class="update-section fade-in">
+    <h2>🆕 Minecraft 1.21 Update: Trial Chambers & Automation</h2>
+    <p>
+      Minecraft 1.21 introduces <strong>Trial Chambers</strong>—massive underground structures filled with traps, puzzles, and loot. Players will face off against the new hostile mob <strong>Breeze</strong>, which uses wind attacks to knock you around. Also debuting is the <strong>Crafter block</strong>, a redstone-powered tool that automates crafting recipes, perfect for technical builds and farms.
+    </p>
+    <p>
+      This update enhances both <strong>JAVA</strong> and <strong>BEDROCK</strong> editions with smoother multiplayer performance, new decorative blocks, and expanded biome generation. Whether you're exploring solo or building SMP empires, Minecraft 1.21 brings fresh energy to your world.
+    </p>
+  </div>
+
+  <!-- Cookie Bar -->
+  <div class="cookie-bar" id="cookieBar">
+    🍪 We use cookies to enhance your Minecraft experience. By continuing, you agree to our privacy policy.
+  </div>
+
+  <script>
+    // Show cookie bar after page load
+    window.onload = function() {
+      document.getElementById('cookieBar').classList.add('show');
+    };
+  </script>
+
+</body>
+</html>

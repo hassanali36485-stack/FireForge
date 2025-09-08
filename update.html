@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <style>
+    body {
+      background-color: #0f0f0f;
+      color: #00ffcc;
+      font-family: 'Courier New', monospace;
+      padding: 20px;
+    }
+    input, textarea, button {
+      background: #1a1a1a;
+      color: #00ffcc;
+      border: 1px solid #00ffcc;
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+    }
+    button:hover {
+      background: #00ffcc;
+      color: #000;
+      cursor: pointer;
+    }
+    .section {
+      border: 1px solid #00ffcc;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+    .date {
+      font-size: 0.8em;
+      color: #ccc;
+    }
+    hr {
+      border-color: #00ffcc;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚙️ Admin Control Panel</h1>
+
+  <!-- Server IP/Port Section -->
+  <div class="section">
+    <h2>🌐 Server IP/Port</h2>
+    <label>JAVA IP</label><input id="java-ip">
+    <label>JAVA Port</label><input id="java-port">
+    <button id="java-update">Update JAVA</button>
+    <div id="java-status"></div>
+
+    <label>BEDROCK IP</label><input id="bedrock-ip">
+    <label>BEDROCK Port</label><input id="bedrock-port">
+    <button id="bedrock-update">Update BEDROCK</button>
+    <div id="bedrock-status"></div>
+
+    <label>SPECIAL IP</label><input id="special-ip">
+    <label>SPECIAL Port</label><input id="special-port">
+    <button id="special-update">Update SPECIAL</button>
+    <div id="special-status"></div>
+  </div>
+
+  <!-- Public Note Section -->
+  <div class="section">
+    <h2>📝 Public Note</h2>
+    <textarea id="note-text" rows="3"></textarea>
+    <button id="note-update">Update Note</button>
+    <div id="note-status"></div>
+  </div>
+
+  <!-- Gamertag Section -->
+  <div class="section">
+    <h2>🎮 Gamertags</h2>
+    <input id="gamertag-input" placeholder="Enter gamertag">
+    <button id="gamertag-add">Add Gamertag</button>
+    <div id="gamertag-status"></div>
+    <div id="savedGamertag"></div>
+  </div>
+
+  <!-- Complaint Section -->
+  <div class="section">
+    <h2>📩 Complaints</h2>
+    <input id="userTag" placeholder="Your tag">
+    <input id="targetTag" placeholder="Target tag">
+    <input id="reason" placeholder="Reason">
+    <button id="complaint-submit">Submit Complaint</button>
+    <button id="complaint-clear">Clear All Complaints</button>
+    <div id="complaintStatus"></div>
+    <div id="complaintList"></div>
+  </div>
+
+  <!-- Firebase Script -->
+  <script type="module">
+    // Paste the full script I gave earlier here (IP/Port, Note, Gamertag, Complaint logic)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getDatabase, ref, set, push, get, remove } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAaHNdit-iPjFfjDYL9rEXi-azbK6rUsrM",
+  authDomain: "smp-web-4f390.firebaseapp.com",
+  databaseURL: "https://smp-web-4f390-default-rtdb.firebaseio.com",
+  projectId: "smp-web-4f390",
+  storageBucket: "smp-web-4f390.appspot.com",
+  messagingSenderId: "694251888129",
+  appId: "1:694251888129:web:a25ae9f7cb924c0e462a00",
+  measurementId: "G-5SV5FQ55HY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+/* 🔧 IP/Port Update */
+function updateServer(type) {
+  const ipEl = document.getElementById(`${type}-ip`);
+  const portEl = document.getElementById(`${type}-port`);
+  const status = document.getElementById(`${type}-status`);
+  if (!ipEl || !portEl || !status) return;
+
+  const ip = ipEl.value.trim();
+  const port = portEl.value.trim();
+
+  if (ip && port) {
+    set(ref(db, type), { ip, port })
+      .then(() => status.textContent = `✅ ${type.toUpperCase()} SMP updated!`)
+      .catch(err => {
+        console.error("❌ Firebase error:", err);
+        status.textContent = "❌ Error: " + err.message;
+      });
+  } else {
+    status.textContent = "❌ IP and Port required.";
+  }
+}
+
+/* 📝 Public Note */
+function updateNote() {
+  const note = document.getElementById("note-text").value.trim();
+  const status = document.getElementById("note-status");
+  if (note) {
+    set(ref(db, "note"), { text: note })
+      .then(() => status.textContent = "✅ Server note updated!")
+      .catch(err => status.textContent = "❌ Error: " + err.message);
+  } else status.textContent = "❌ Note cannot be empty.";
+}
+
+/* 🎮 Gamertags */
+function addGamertag() {
+  const tag = document.getElementById("gamertag-input").value.trim();
+  const status = document.getElementById("gamertag-status");
+  if (!tag) return status.textContent = "❌ Gamertag required.";
+
+  const entry = { tag, savedAt: Date.now() };
+  let stored = JSON.parse(localStorage.getItem("storedGamertags")) || [];
+  stored.push(entry);
+  localStorage.setItem("storedGamertags", JSON.stringify(stored));
+
+  push(ref(db, "gamertags"), entry)
+    .then(() => status.textContent = "✅ Gamertag added!")
+    .catch(err => status.textContent = "❌ Error: " + err.message);
+
+  showGamertags();
+}
+
+async function showGamertags() {
+  const el = document.getElementById("savedGamertag");
+  if (!el) return;
+
+  const now = Date.now();
+  const threeDays = 3 * 24 * 60 * 60 * 1000;
+
+  let stored = JSON.parse(localStorage.getItem("storedGamertags")) || [];
+  stored = stored.filter(entry => now - entry.savedAt <= threeDays);
+
+  const snap = await get(ref(db, "gamertags"));
+  if (snap.exists()) {
+    const firebaseData = Object.values(snap.val()).filter(entry => now - entry.savedAt <= threeDays);
+    stored = [...stored, ...firebaseData];
+  }
+
+  const seen = new Set();
+  const unique = stored.filter(entry => {
+    if (seen.has(entry.tag)) return false;
+    seen.add(entry.tag);
+    return true;
+  });
+
+  localStorage.setItem("storedGamertags", JSON.stringify(unique));
+
+  el.innerHTML = unique.length > 0
+    ? unique.map(entry => {
+        const date = new Date(entry.savedAt).toLocaleString("en-GB", {
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit", hour12: true
+        });
+        return `• ${entry.tag} <span class="date">(${date})</span>`;
+      }).join("<br>")
+    : "None";
+}
+
+/* 📩 Complaints */
+function submitComplaint() {
+  const userTag = document.getElementById("userTag").value.trim();
+  const targetTag = document.getElementById("targetTag").value.trim();
+  const reason = document.getElementById("reason").value.trim();
+  const status = document.getElementById("complaintStatus");
+
+  if (!userTag || !targetTag || !reason) {
+    return status.textContent = "❌ All fields required.";
+  }
+
+  const complaint = { userTag, targetTag, reason, savedAt: Date.now() };
+  let stored = JSON.parse(localStorage.getItem("complaints")) || [];
+  stored.push(complaint);
+  localStorage.setItem("complaints", JSON.stringify(stored));
+
+  push(ref(db, "complaints"), complaint)
+    .then(() => status.textContent = "✅ Complaint submitted.")
+    .catch(err => status.textContent = "❌ Error: " + err.message);
+
+  showComplaints();
+}
+
+async function showComplaints() {
+  const el = document.getElementById("complaintList");
+  if (!el) return;
+
+  const now = Date.now();
+  const twoDays = 2 * 24 * 60 * 60 * 1000;
+
+  let stored = JSON.parse(localStorage.getItem("complaints")) || [];
+  stored = stored.filter(entry => now - entry.savedAt <= twoDays);
+
+  const snap = await get(ref(db, "complaints"));
+  if (snap.exists()) {
+    const firebaseData = Object.values(snap.val()).filter(entry => now - entry.savedAt <= twoDays);
+    stored = [...stored, ...firebaseData];
+  }
+
+  const seen = new Set();
+  const unique = stored.filter(entry => {
+    const key = `${entry.userTag}-${entry.targetTag}-${entry.savedAt}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  localStorage.setItem("complaints", JSON.stringify(unique));
+
+  el.innerHTML = unique.length > 0
+    ? unique.map(entry => {
+        const date = new Date(entry.savedAt).toLocaleString("en-GB", {
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit", hour12: true
+        });
+        return `<strong>${entry.userTag}</strong> ➡️ <strong>${entry.targetTag}</strong><br>
+                📝 ${entry.reason}<br>
+                <span class="date">Submitted: ${date}</span><hr>`;
+      }).join("")
+    : "None";
+}
+
+/* 🧹 Clear All Complaints */
+function clearAllComplaints() {
+  remove(ref(db, "complaints"))
+    .then(() => {
+      localStorage.removeItem("complaints");
+      document.getElementById("complaintList").innerHTML = "None";
+      document.getElementById("complaintStatus").textContent = "✅ All complaints cleared!";
+    })
+    .catch(err => {
+      console.error("❌ Failed to clear complaints:", err);
+      document.getElementById("complaintStatus").textContent = "❌ Error: " + err.message;
+    });
+}
+
+/* 🚀 Load Initial Data */
+async function loadCurrentData() {
+  const paths = [
+    { path: "java", ipId: "java-ip", portId: "java-port" },
+    { path: "bedrock", ipId: "bedrock-ip", portId: "bedrock-port" },
+    { path: "special", ipId: "special-ip", portId: "special-port" },
+    { path: "note", ipId: "note-text" }
+  ];
+
+  for (const { path, ipId, portId } of paths) {
+    try {
+      const snap = await get(ref(db, path));
+      if (snap.exists()) {
+        const data = snap.val();
+        document.getElementById(ipId).value = data.ip || data.text || "";
+        if (portId) document.getElementById(portId).value = data.port || "";
+      }
+    } catch (err) {
+      console.error(`❌ Failed to load ${path}:`, err);
+    }
+  }
+
+  showGamertags();
+   showComplaints();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadCurrentData();
+
+  // Server update buttons
+  document.getElementById("java-update").onclick = () => updateServer("java");
+  document.getElementById("bedrock-update").onclick = () => updateServer("bedrock");
+  document.getElementById("special-update").onclick = () => updateServer("special");
+
+  // Note update
+  document.getElementById("note-update").onclick = updateNote;
+
+  // Gamertag actions
+  document.getElementById("gamertag-add").onclick = addGamertag;
+
+  // Complaint actions
+  document.getElementById("complaint-submit").onclick = submitComplaint;
+  document.getElementById("complaint-clear").onclick = clearAllComplaints;
+});
+</script>
+<audio autoplay loop>
+  <source src="song.mp3" type="audio/mpeg">
+  <!-- Optional fallback -->
+  
+</audio>
+</body>
+</html>

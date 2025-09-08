@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="script.js"></script>
+  <meta charset="UTF-8">
+  <title>SMP Rules</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1e1e2f, #2c2c3c);
+      color: #fff;
+      perspective: 1000px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px #000;
+    }
+
+    .rules-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px;
+    }
+
+    .rule-card,
+    .complaint-card {
+      background: #292942;
+      border-radius: 10px;
+      padding: 20px;
+      width: 300px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+    }
+
+    .rule-card:hover,
+    .complaint-card:hover {
+      transform: rotateY(10deg) rotateX(5deg) scale(1.05);
+    }
+
+    .rule-title,
+    .complaint-title {
+      font-size: 1.4em;
+      margin-bottom: 10px;
+      color: #ffcc00;
+    }
+
+    .rule-text,
+    .complaint-text {
+      font-size: 1em;
+      line-height: 1.5;
+    }
+
+    button {
+      position: absolute;
+      left: 550px;
+      transform: rotateY(10deg) rotateX(5deg) scale(1.5);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🔥 SMP Rules / ایس ایم پی کے اصول 🔥</h1>
+
+  <div class="rules-container">
+    <div class="rule-card">
+      <div class="rule-title">1. No Griefing / نقصان نہ پہنچائیں</div>
+      <div class="rule-text">Respect builds and creations. Destroying others' work is strictly prohibited.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-title">2. Be Kind / مہربان رہیں</div>
+      <div class="rule-text">No bullying, hate speech, or toxic behavior. Keep the community friendly.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-title">3. No Hacks / ہیکس منع ہیں</div>
+      <div class="rule-text">Using cheats or unfair mods will result in a ban. Play fair!</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-title">4. Respect Admins / ایڈمنز کا احترام کریں</div>
+      <div class="rule-text">Follow instructions from server staff. They’re here to help.</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-title">5. Keep It Clean / صاف ستھرا رکھیں</div>
+      <div class="rule-text">No spamming or inappropriate content. Keep chat and builds clean.</div>
+    </div>
+
+    <div class="complaint-card">
+      <div class="complaint-title">6. If someone cheats, you can complain. / اگر کوئی آپ کے ساتھ دھوکہ کرے تو آپ شکایت کر سکتے ہیں</div>
+      <div class="complaint-text">
+        You can complain by entering the player's gamertag, your gamertag, and the reason.<br><br>
+        <div><a style="color: deeppink;" href="complaint.html">CLICK FOR COMPLAINT</a></div>
+      </div>
+    </div>
+  </div>
+
+  <button onclick="window.agree()">AGREE</button>
+  <audio autoplay loop>
+  <source src="song.mp3" type="audio/mpeg">
+  <!-- Optional fallback -->
+  
+</audio>
+</body>
+</html>
